@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - BloodConnect</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-red: #e53e3e;
+            --primary-red-dark: #c53030;
+            --primary-red-light: #fc8181;
+            --accent-red: #fef5f5;
+            --white: #ffffff;
+            --gray-50: #f7fafc;
+            --gray-100: #edf2f7;
+            --gray-200: #e2e8f0;
+            --gray-600: #4a5568;
+            --gray-700: #2d3748;
+            --gray-800: #1a202c;
+            --gray-900: #171923;
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--accent-red) 0%, var(--gray-50) 100%);
+            min-height: 100vh;
+        }
+
+        .admin-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(229, 62, 62, 0.1);
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-red);
+            text-decoration: none;
+        }
+
+        .admin-logo i {
+            font-size: 1.8rem;
+            animation: heartbeat 2s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            14% { transform: scale(1.1); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.1); }
+            70% { transform: scale(1); }
+        }
+
+        .logout-btn {
+            background: linear-gradient(135deg, var(--primary-red), var(--primary-red-light));
+            color: var(--white);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 25px -5px rgba(229, 62, 62, 0.4);
+        }
+
+        .logout-btn:hover {
+            background: linear-gradient(135deg, var(--primary-red-dark), var(--primary-red));
+            transform: translateY(-2px);
+        }
+
+        .admin-main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 6rem 1.5rem 2rem;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(229, 62, 62, 0.1);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--gray-600);
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-red);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-red);
+            font-size: 1.2rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+
+        .data-section {
+            background: var(--white);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 2rem;
+            border: 1px solid rgba(229, 62, 62, 0.1);
+            overflow-x: auto;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .refresh-btn {
+            background: var(--gray-100);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .refresh-btn:hover {
+            background: var(--gray-200);
+        }
+
+        .section-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .audit-btn {
+            background: linear-gradient(135deg, var(--primary-red), var(--primary-red-light));
+            color: var(--white);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(229, 62, 62, 0.3);
+        }
+
+        .audit-btn:hover {
+            background: linear-gradient(135deg, var(--primary-red-dark), var(--primary-red));
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(229, 62, 62, 0.4);
+        }
+
+        .search-filter {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 0.5rem;
+            font-family: inherit;
+        }
+
+        .filter-select {
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 0.5rem;
+            font-family: inherit;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem;
+            background: var(--gray-50);
+            color: var(--gray-700);
+            font-weight: 600;
+            border-bottom: 2px solid var(--gray-200);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-200);
+            color: var(--gray-800);
+        }
+
+        tr:hover {
+            background: var(--gray-50);
+        }
+
+        .status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-pending {
+            background: #feebc8;
+            color: #744210;
+        }
+
+        .status-inactive {
+            background: #fed7d7;
+            color: #822727;
+        }
+
+        .status-fulfilled {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-cancelled {
+            background: #fed7d7;
+            color: #822727;
+        }
+
+        .status-expired {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            color: var(--primary-red);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .action-btn:hover {
+            color: var(--primary-red-dark);
+            transform: scale(1.1);
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--primary-red);
+            color: var(--white);
+        }
+
+        .btn-secondary {
+            background: var(--gray-200);
+            color: var(--gray-700);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .notification {
+            position: fixed;
+            top: 5rem;
+            right: 1.5rem;
+            background: var(--white);
+            border-left: 4px solid var(--primary-red);
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: var(--shadow-lg);
+            transform: translateX(120%);
+            transition: transform 0.3s ease-in-out;
+            z-index: 1001;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .last-updated {
+            text-align: right;
+            color: var(--gray-600);
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            table-layout: auto;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-200);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 0.9rem;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .urgency-badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.375rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        .urgency-low {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .urgency-medium {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .urgency-high {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .urgency-critical {
+            background: #7f1d1d;
+            color: #ffffff;
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem;
+            color: var(--gray-500);
+        }
+
+        .loading i {
+            animation: spin 1s linear infinite;
+            margin-right: 0.75rem;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--gray-500);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--gray-300);
+        }
+
+        @media (max-width: 768px) {
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+
+            .search-filter {
+                flex-direction: column;
+            }
+
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="admin-header">
+        <div class="header-container">
+            <a href="#" class="admin-logo">
+                <i class="fas fa-heart"></i>
+                <span>BloodConnect Admin</span>
+            </a>
+            <button id="logoutBtn" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </button>
+        </div>
+    </header>
+
+    <main class="admin-main">
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">Admin Dashboard</h1>
+            <p class="last-updated">Last updated: <span id="lastUpdated">Just now</span></p>
+        </div>
+
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <h3 class="stat-title">Total Users</h3>
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </div>
+                <p class="stat-value" id="totalUsers">0</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <h3 class="stat-title">Total Donations</h3>
+                    <div class="stat-icon">
+                        <i class="fas fa-hand-holding-heart"></i>
+                    </div>
+                </div>
+                <p class="stat-value" id="totalDonations">0</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <h3 class="stat-title">Total Requests</h3>
+                    <div class="stat-icon">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                </div>
+                <p class="stat-value" id="totalRequests">0</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <h3 class="stat-title">Blood Units Available</h3>
+                    <div class="stat-icon">
+                        <i class="fas fa-tint"></i>
+                    </div>
+                </div>
+                <p class="stat-value" id="totalBloodUnits">0</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <h3 class="stat-title">Blood Banks</h3>
+                    <div class="stat-icon">
+                        <i class="fas fa-hospital"></i>
+                    </div>
+                </div>
+                <p class="stat-value" id="totalBloodBanks">0</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <h3 class="stat-title">Pending Approvals</h3>
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                </div>
+                <p class="stat-value" id="pendingBloodBanks">0</p>
+            </div>
+        </div>
+
+        <div class="data-section">
+            <div class="section-header">
+                <h2 class="section-title">Blood Banks</h2>
+                <div class="section-actions">
+                    <button id="auditBloodBanksBtn" class="audit-btn" title="Audit Blood Bank Approvals">
+                        <i class="fas fa-search"></i>
+                        Audit
+                    </button>
+                    <button id="refreshBloodBanksBtn" class="refresh-btn">
+                        <i class="fas fa-sync-alt"></i>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+
+            <div class="search-filter">
+                <input type="text" id="bloodBankSearch" class="search-input" placeholder="Search blood banks...">
+                <select id="bloodBankStatusFilter" class="filter-select">
+                    <option value="">All Statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="approved">Approved</option>
+                    <option value="rejected">Rejected</option>
+                    <option value="suspended">Suspended</option>
+                </select>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Bank Name</th>
+                            <th>License Number</th>
+                            <th>Contact Person</th>
+                            <th>Email</th>
+                            <th>City</th>
+                            <th>Bank Type</th>
+                            <th>Status</th>
+                            <th>Registration Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bloodBanksTableBody">
+                        <tr>
+                            <td colspan="9" class="loading">
+                                <i class="fas fa-spinner"></i>
+                                Loading blood banks...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="bloodBanksPagination" class="pagination">
+                <!-- Pagination will be added here -->
+            </div>
+        </div>
+
+        <div class="data-section">
+            <div class="section-header">
+                <h2 class="section-title">Users</h2>
+                <button id="refreshUsersBtn" class="refresh-btn">
+                    <i class="fas fa-sync-alt"></i>
+                    Refresh
+                </button>
+            </div>
+
+            <div class="search-filter">
+                <input type="text" id="userSearch" class="search-input" placeholder="Search users...">
+                <select id="roleFilter" class="filter-select">
+                    <option value="">All Roles</option>
+                    <option value="donor">Donor</option>
+                    <option value="recipient">Recipient</option>
+                    <option value="both">Both</option>
+                </select>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Blood Type</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <!-- User data will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="usersPagination" class="pagination">
+                <!-- Pagination will be added here -->
+            </div>
+        </div>
+
+        <div class="data-section">
+            <div class="section-header">
+                <h2 class="section-title">Donations</h2>
+                <button id="refreshDonationsBtn" class="refresh-btn">
+                    <i class="fas fa-sync-alt"></i>
+                    Refresh
+                </button>
+            </div>
+
+            <div class="search-filter">
+                <input type="text" id="donationSearch" class="search-input" placeholder="Search donations...">
+                <select id="bloodTypeFilter" class="filter-select">
+                    <option value="">All Blood Types</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                </select>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Donor</th>
+                            <th>Blood Type</th>
+                            <th>Units</th>
+                            <th>Date</th>
+                            <th>Location</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="donationsTableBody">
+                        <!-- Donation data will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="donationsPagination" class="pagination">
+                <!-- Pagination will be added here -->
+            </div>
+        </div>
+
+        <div class="data-section">
+            <div class="section-header">
+                <h2 class="section-title">Requests</h2>
+                <button id="refreshRequestsBtn" class="refresh-btn">
+                    <i class="fas fa-sync-alt"></i>
+                    Refresh
+                </button>
+            </div>
+
+            <div class="search-filter">
+                <input type="text" id="requestSearch" class="search-input" placeholder="Search requests...">
+                <select id="requestStatusFilter" class="filter-select">
+                    <option value="">All Statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="fulfilled">Fulfilled</option>
+                    <option value="urgent">Urgent</option>
+                    <option value="expired">Expired</option>
+                </select>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Patient Name</th>
+                            <th>Blood Group</th>
+                            <th>Units Needed</th>
+                            <th>Contact Number</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="requestsTableBody">
+                        <tr>
+                            <td colspan="8" class="loading">
+                                <i class="fas fa-spinner"></i>
+                                Loading requests...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="requestsPagination" class="pagination">
+                <!-- Pagination will be added here -->
+            </div>
+        </div>
+    </main>
+    
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Define updateNavigation function globally before any scripts load
+        window.updateNavigation = function() {
+            if (window.authStateManager) {
+                window.authStateManager.updateNavigation();
+            }
+        };
+    </script>
+
+    <script src="js/api.js"></script>
+    <script src="js/admin-auth-utils.js"></script>
+    <script src="js/auth-state.js"></script>
+    <script src="js/admin-dashboard.js"></script>
+    
+    <script>
+        // Global variables for data storage
+        let usersData = [];
+        let donationsData = [];
+        let requestsData = [];
+
+        // Event listeners setup
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize event listeners
+            initializeEventListeners();
+            
+            // Initialize dashboard
+            initializeDashboard();
+        });
+
+        function initializeEventListeners() {
+            // Header buttons
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+            
+            // Refresh buttons
+            document.getElementById('refreshUsersBtn').addEventListener('click', loadUsers);
+            document.getElementById('refreshDonationsBtn').addEventListener('click', loadDonations);
+            document.getElementById('refreshRequestsBtn').addEventListener('click', loadRequests);
+            
+            // Only add blood banks refresh listener if the button exists
+            const refreshBloodBanksBtn = document.getElementById('refreshBloodBanksBtn');
+            if (refreshBloodBanksBtn) {
+                refreshBloodBanksBtn.addEventListener('click', loadBloodBanks);
+            }
+            
+            // Only add blood banks audit listener if the button exists
+            const auditBloodBanksBtn = document.getElementById('auditBloodBanksBtn');
+            if (auditBloodBanksBtn) {
+                auditBloodBanksBtn.addEventListener('click', showBloodBanksAudit);
+            }
+            
+            // Search and filter inputs
+            document.getElementById('userSearch').addEventListener('input', filterUsers);
+            document.getElementById('roleFilter').addEventListener('change', filterUsers);
+            
+            document.getElementById('donationSearch').addEventListener('input', filterDonations);
+            document.getElementById('bloodTypeFilter').addEventListener('change', filterDonations);
+            
+            document.getElementById('requestSearch').addEventListener('input', filterRequests);
+            document.getElementById('requestStatusFilter').addEventListener('change', filterRequests);
+            
+            // Only add blood bank event listeners if the elements exist
+            const bloodBankSearch = document.getElementById('bloodBankSearch');
+            const bloodBankStatusFilter = document.getElementById('bloodBankStatusFilter');
+            if (bloodBankSearch && bloodBankStatusFilter) {
+                bloodBankSearch.addEventListener('input', filterBloodBanks);
+                bloodBankStatusFilter.addEventListener('change', filterBloodBanks);
+            }
+        }
+
+        // Dashboard functions
+        function logout() {
+            // Prefer enhanced admin logout if available
+            if (typeof logoutAdmin === 'function') {
+                logoutAdmin();
+                return;
+            }
+            
+            if (confirm('Are you sure you want to logout?')) {
+                console.log('Logging out...');
+                
+                // Clear admin data immediately
+                localStorage.removeItem('bloodconnect_admin');
+                localStorage.removeItem('admin_email');
+                localStorage.removeItem('admin_login_time');
+                sessionStorage.removeItem('bloodconnect_admin');
+                sessionStorage.removeItem('admin_email');
+                sessionStorage.removeItem('admin_login_time');
+                
+                // Set logout completed flag to prevent redirect loops on login page
+                sessionStorage.setItem('admin_logout_completed', 'true');
+                
+                // Redirect to admin login page
+                window.location.href = 'admin-login.html';
+            }
+        }
+
+        function initializeDashboard() {
+            // Check if user is authenticated
+            const adminStatus = localStorage.getItem('bloodconnect_admin');
+            if (adminStatus !== 'true') {
+                alert('You must be logged in as admin to access this page.');
+                window.location.href = 'admin-login.html';
+                return;
+            }
+            
+            // Load dashboard data
+            loadStats();
+            loadUsers();
+            loadDonations();
+            loadRequests();
+            loadBloodBanks();
+            
+            // Update last updated time
+            updateLastUpdatedTime();
+            
+            // Set up auto-refresh
+            setInterval(() => {
+                loadStats();
+                updateLastUpdatedTime();
+            }, 60000); // Refresh every minute
+        }
+
+        function loadStatistics() {
+            // Call the loadStats function from admin-dashboard.js
+            loadStats();
+        }
+
+        function updateLastUpdatedTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            document.getElementById('lastUpdated').textContent = timeString;
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            if (!notification) return;
+            notification.textContent = message;
+            notification.className = `notification show ${type}`;
+            setTimeout(() => { notification.classList.remove('show'); }, 3000);
+        }
+
+        // Add event listeners to view buttons
+        function addViewEventListeners() {
+            document.querySelectorAll('.view-user-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const userId = this.getAttribute('data-id');
+                    viewUser(userId);
+                });
+            });
+            
+            document.querySelectorAll('.view-donation-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const donationId = this.getAttribute('data-id');
+                    viewDonation(donationId);
+                });
+            });
+            
+            document.querySelectorAll('.view-request-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const requestId = this.getAttribute('data-id');
+                    viewRequest(requestId);
+                });
+            });
+        }
+
+        // Filter functions
+        function filterRequests() {
+            const searchTerm = document.getElementById('requestSearch').value.toLowerCase();
+            const statusFilter = document.getElementById('requestStatusFilter').value;
+            
+            const filteredRequests = requestsData.filter(request => {
+                const matchesSearch = 
+                    request.requesterName.toLowerCase().includes(searchTerm) ||
+                    request.bloodType.toLowerCase().includes(searchTerm) ||
+                    request.location.toLowerCase().includes(searchTerm);
+                    
+                const matchesStatus = statusFilter === '' || request.status === statusFilter;
+                
+                return matchesSearch && matchesStatus;
+            });
+            
+            displayRequests(filteredRequests);
+        }
+
+        // View functions
+        function viewRequest(requestId) {
+            const request = requestsData.find(r => r.id === requestId);
+            if (request) {
+                alert(`Request Details:
+
+Requester: ${request.requesterName}
+Blood Type: ${request.bloodType}
+Units: ${request.units}
+Status: ${request.status}
+Date: ${request.date}
+Location: ${request.location}
+Reason: ${request.reason || ''}`);
+            }
+        }
+
+        // Blood Banks Audit functionality
+        async function showBloodBanksAudit() {
+            try {
+                console.log('🔍 Loading blood banks audit...');
+                
+                const response = await fetch(`${getAPIBaseURL()}/admin/blood-banks-audit`, {
+                    method: 'GET',
+                    headers: getAdminAuthHeaders()
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayAuditResults(data.data);
+                } else {
+                    throw new Error(data.message || 'Failed to load audit data');
+                }
+            } catch (error) {
+                console.error('Error loading audit data:', error);
+                showNotification('Failed to load audit data: ' + error.message, 'error');
+            }
+        }
+        
+        function displayAuditResults(auditData) {
+            let auditContent = `
+<div style="font-family: monospace; max-height: 80vh; overflow-y: auto; padding: 20px;">
+    <h2 style="color: #e53e3e; margin-bottom: 20px;">🔍 Blood Banks Audit Report</h2>
+    
+    <div style="background: #f7fafc; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+        <h3 style="margin: 0 0 10px 0;">📊 Summary</h3>
+        <p>Total Blood Banks: <strong>${auditData.summary.total}</strong></p>
+        <p>Total Approved: <strong>${auditData.summary.approved}</strong></p>
+        <p>Suspicious Approvals: <strong style="color: #e53e3e;">${auditData.summary.suspiciousApprovals}</strong></p>
+        <p>Legitimate Approvals: <strong style="color: #38a169;">${auditData.summary.legitimateApprovals}</strong></p>
+    </div>
+`;
+            
+            if (auditData.suspiciousApprovals.length > 0) {
+                auditContent += `
+    <div style="background: #fed7d7; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #e53e3e;">
+        <h3 style="color: #c53030; margin: 0 0 15px 0;">⚠️ Suspicious Approvals (${auditData.suspiciousApprovals.length})</h3>
+`;
+                auditData.suspiciousApprovals.forEach(bank => {
+                    auditContent += `
+        <div style="background: white; padding: 12px; margin-bottom: 10px; border-radius: 4px;">
+            <strong>${bank.bankName}</strong> (${bank.licenseNumber})<br>
+            <small>Status: ${bank.status} | Verified: ${bank.isVerified ? 'Yes' : 'No'}</small><br>
+            <small style="color: #e53e3e;">Issues: ${bank.suspiciousReasons.join(', ')}</small><br>
+            <small>Created: ${new Date(bank.createdAt).toLocaleString()}</small>
+            <button onclick="resetBloodBankStatus('${bank._id}', '${bank.bankName}')" 
+                    style="background: #e53e3e; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; margin-top: 5px;">
+                🔄 Reset to Pending
+            </button>
+        </div>
+`;
+                });
+                auditContent += `    </div>`;
+            }
+            
+            if (auditData.legitimateApprovals.length > 0) {
+                auditContent += `
+    <div style="background: #f0fff4; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #38a169;">
+        <h3 style="color: #2f855a; margin: 0 0 15px 0;">✅ Legitimate Approvals (${auditData.legitimateApprovals.length})</h3>
+`;
+                auditData.legitimateApprovals.forEach(bank => {
+                    auditContent += `
+        <div style="background: white; padding: 12px; margin-bottom: 10px; border-radius: 4px;">
+            <strong>${bank.bankName}</strong> (${bank.licenseNumber})<br>
+            <small>Verified by: ${bank.verifiedBy || 'N/A'}</small><br>
+            <small>Verification Date: ${bank.verificationDate ? new Date(bank.verificationDate).toLocaleString() : 'N/A'}</small><br>
+            <small>Created: ${new Date(bank.createdAt).toLocaleString()}</small>
+        </div>
+`;
+                });
+                auditContent += `    </div>`;
+            }
+            
+            if (auditData.pending.length > 0) {
+                auditContent += `
+    <div style="background: #fffbeb; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #f6ad55;">
+        <h3 style="color: #c05621; margin: 0 0 15px 0;">⏳ Pending Approval (${auditData.pending.length})</h3>
+`;
+                auditData.pending.forEach(bank => {
+                    auditContent += `
+        <div style="background: white; padding: 12px; margin-bottom: 10px; border-radius: 4px;">
+            <strong>${bank.bankName}</strong> (${bank.licenseNumber})<br>
+            <small>Status: ${bank.status}</small><br>
+            <small>Created: ${new Date(bank.createdAt).toLocaleString()}</small>
+        </div>
+`;
+                });
+                auditContent += `    </div>`;
+            }
+            
+            auditContent += `
+    <div style="margin-top: 20px; text-align: center;">
+        <button onclick="closeAuditModal()" 
+                style="background: #4a5568; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer;">
+            Close
+        </button>
+    </div>
+</div>
+`;
+            
+            // Create and show modal
+            const modal = document.createElement('div');
+            modal.id = 'auditModal';
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.5);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 1000;
+            `;
+            
+            const modalContent = document.createElement('div');
+            modalContent.style.cssText = `
+                background: white;
+                border-radius: 8px;
+                width: 90%;
+                max-width: 800px;
+                max-height: 90vh;
+                overflow-y: auto;
+                box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            `;
+            
+            modalContent.innerHTML = auditContent;
+            modal.appendChild(modalContent);
+            document.body.appendChild(modal);
+            
+            // Close modal when clicking outside
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    closeAuditModal();
+                }
+            });
+        }
+        
+        function closeAuditModal() {
+            const modal = document.getElementById('auditModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+        
+        async function resetBloodBankStatus(bankId, bankName) {
+            if (!confirm(`Are you sure you want to reset "${bankName}" back to pending status? This will require re-approval.`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${getAPIBaseURL()}/admin/reset-blood-bank-status/${bankId}`, {
+                    method: 'POST',
+                    headers: getAdminAuthHeaders(),
+                    body: JSON.stringify({
+                        reason: 'Suspicious approval detected - reset by admin for proper verification'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification('Blood bank status reset successfully', 'success');
+                    closeAuditModal();
+                    loadBloodBanks(); // Refresh the main table
+                    loadStats(); // Update statistics
+                } else {
+                    throw new Error(data.message || 'Failed to reset blood bank status');
+                }
+            } catch (error) {
+                console.error('Error resetting blood bank status:', error);
+                showNotification('Failed to reset blood bank status: ' + error.message, 'error');
+            }
+        }
+        
+        // Make functions available globally
+        window.showBloodBanksAudit = showBloodBanksAudit;
+        window.closeAuditModal = closeAuditModal;
+        window.resetBloodBankStatus = resetBloodBankStatus;
+    </script>
+</body>
+</html>

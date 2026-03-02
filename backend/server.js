@@ -8,7 +8,15 @@ const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
 const path = require('path');
-require('dotenv').config({ path: path.join(__dirname, '.env') });
+// Load environment variables: try .env first, then .env.production as fallback
+const dotenvResult = require('dotenv').config({ path: path.join(__dirname, '.env') });
+if (dotenvResult.error || !process.env.MONGODB_URI) {
+    console.log('⚠️  .env not found or missing MONGODB_URI, trying .env.production...');
+    require('dotenv').config({ path: path.join(__dirname, '.env.production') });
+    if (!process.env.MONGODB_URI) {
+        require('dotenv').config({ path: path.join(__dirname, '..', '.env.production') });
+    }
+}
 
 // Import database connection
 const { connectDB } = require('./config/database');

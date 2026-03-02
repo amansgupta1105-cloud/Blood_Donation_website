@@ -5,6 +5,7 @@
 const express = require('express');
 const router = express.Router();
 const { body, validationResult } = require('express-validator');
+const Contact = require('../models/Contact');
 
 // Contact form submission endpoint
 router.post('/submit', [
@@ -42,35 +43,30 @@ router.post('/submit', [
 
         const { name, email, subject, message } = req.body;
 
-        // Log the contact form submission (in a real app, you'd save to database or send email)
-        console.log('📧 Contact Form Submission:');
-        console.log('Name:', name);
-        console.log('Email:', email);
-        console.log('Subject:', subject);
-        console.log('Message:', message);
-        console.log('Timestamp:', new Date().toISOString());
+        console.log('📧 Contact Form Submission received from:', email);
 
-        // In a real application, you would:
-        // 1. Save the contact message to a database
-        // 2. Send an email notification to administrators
-        // 3. Send a confirmation email to the user
-        
-        // For now, we'll simulate a successful submission
-        setTimeout(() => {
-            // Simulate processing time
-        }, 1000);
+        // Save contact message to MongoDB
+        const newContact = new Contact({
+            name,
+            email,
+            subject,
+            message
+        });
+
+        const savedContact = await newContact.save();
+        console.log('✅ Contact message saved to database:', savedContact.reference);
 
         res.status(200).json({
             success: true,
             message: 'Thank you for contacting us! We will get back to you soon.',
             data: {
-                submittedAt: new Date().toISOString(),
-                reference: `CONTACT-${Date.now()}`
+                submittedAt: savedContact.createdAt,
+                reference: savedContact.reference
             }
         });
 
     } catch (error) {
-        console.error('Contact form submission error:', error);
+        console.error('❌ Contact form submission error:', error);
         res.status(500).json({
             success: false,
             message: 'An error occurred while processing your message. Please try again later.',

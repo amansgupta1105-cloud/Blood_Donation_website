@@ -924,21 +924,50 @@ function setupContactForm() {
         try {
             BloodConnect.setLoadingState(submitBtn, true);
             
-            // Simulate API call (replace with actual endpoint when available)
-            await new Promise(resolve => setTimeout(resolve, 1000));
-            
-            BloodConnect.showModal(
-                'Message Sent!',
-                'Thank you for contacting us. We have received your message and will get back to you soon.',
-                'success'
-            );
-            contactForm.reset();
+            const formData = new FormData(contactForm);
+            const contactData = Object.fromEntries(formData.entries());
+
+            console.log('📤 Submitting contact form to database:', contactData);
+
+            const apiBase = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
+                ? 'http://localhost:3002/api' 
+                : `${window.location.protocol}//${window.location.hostname}${window.location.port ? ':' + window.location.port : ''}/api`;
+
+            const response = await fetch(`${apiBase}/contact/submit`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(contactData)
+            });
+
+            const result = await response.json();
+            console.log('📥 Contact form response:', result);
+
+            if (response.ok && result.success) {
+                BloodConnect.showModal(
+                    '✅ Message Sent!',
+                    `Thank you for contacting us. We have received your message and will get back to you soon.\n\nReference: ${result.data?.reference || ''}`,
+                    'success'
+                );
+                contactForm.reset();
+            } else {
+                throw new Error(result.message || 'Failed to send message');
+            }
             
         } catch (error) {
-            console.error('Contact form error:', error);
+            console.error('❌ Contact form error:', error);
+
+            let errorMessage = 'An error occurred while sending your message. Please try again or call us directly.';
+            if (error.message.includes('fetch')) {
+                errorMessage = '🔌 Connection Error: Unable to connect to the server. Please check your internet connection.';
+            } else if (error.message) {
+                errorMessage = error.message;
+            }
+
             BloodConnect.showModal(
-                'Message Failed',
-                'An error occurred while sending your message. Please try again or call us directly.',
+                '❌ Message Failed',
+                errorMessage,
                 'error'
             );
         } finally {
